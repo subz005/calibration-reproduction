@@ -56,7 +56,8 @@ def test_single_seed_has_no_interval():
 @pytest.mark.parametrize("diffs, verdict", [
     ([1.0, 1.1, 0.9], "matched"),
     ([1.0, 0.1, -0.2], "right direction, not conclusive"),
-    ([-1.0, -1.1, 0.2], "not matched"),
+    ([-1.0, -1.1, 0.2], "wrong direction, not conclusive"),
+    ([-1.0, -1.1, -0.9], "not matched"),
     ([1.0], "only 1 seed so far"),
     ([], "not run yet"),
 ])

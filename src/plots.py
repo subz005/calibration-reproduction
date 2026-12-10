@@ -46,7 +46,7 @@ def reliability(root, name, panels, title, synthetic=False):
         top.bar(x, gap, width, bottom=np.minimum(acc, conf), color=ORANGE, alpha=0.6, label="Gap to mean confidence")
         top.plot([0, 1], [0, 1], color=MUTED, lw=1, label="Perfect calibration")
         top.set_title(f"{label}\nECE {(share * gap).sum() * 100:.1f}%", loc="left")
-        top.set(xlim=(0, 1), ylim=(0, 1))
+        top.set(xlim=(0, 1), ylim=(0, 1), xticks=[0.2, 0.4, 0.6, 0.8])
         low.bar(x, share * 100, width, color=MUTED)
         low.set_xlabel("Confidence")
         for ax in (top, low):
@@ -69,13 +69,13 @@ def sweep(root, name, xlabel, ticks, panels, title, synthetic=False):
             mean = np.array([s["mean"] for s in stats]) * 100
             half = np.array([0 if s["hi"] is None else s["hi"] - s["mean"] for s in stats]) * 100
             x = np.arange(len(ticks)) + (i - (len(series) - 1) / 2) * 0.12
-            ax.errorbar(x, mean, half, color=SERIES[label], lw=2, marker="o", ms=8, mec="white", mew=1.5,
+            ax.errorbar(x, mean, [np.minimum(half, mean), half], color=SERIES[label], lw=2, marker="o", ms=8, mec="white", mew=1.5,
                         elinewidth=1.5, label=label)
         ax.set_title(measure, loc="left")
         ax.set_xticks(range(len(ticks)), ticks)
         ax.set_xlim(-0.4, len(ticks) - 0.6)
         top = ax.get_ylim()[1]
-        ax.set_ylim(0, top * (1.3 if len(series) > 1 else 1))  # headroom for the legend
+        ax.set_ylim(-0.03 * top, top * (1.3 if len(series) > 1 else 1))  # room for dots at 0 and the legend
         ax.set_xlabel(xlabel)
         ax.grid(axis="y")
         ax.tick_params(length=0)

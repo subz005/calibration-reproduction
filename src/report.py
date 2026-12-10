@@ -62,7 +62,7 @@ def build(root):
         parts.append("> **SYNTHETIC TEST DATA.** These numbers only show that the pipeline runs. They mean nothing.")
     if any(r["tables"] for r in results):
         parts.append("± is a 95% t-interval over seeds. A claim is **matched** only if the interval of its "
-                     "per-seed differences stays above zero.")
+                     "per-seed differences stays above zero, and **not matched** only if it stays below.")
     else:
         parts.append("Not run yet.")
     if results:

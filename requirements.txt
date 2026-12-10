@@ -1,0 +1,14 @@
+numpy
+scipy
+scikit-learn
+matplotlib
+pyyaml
+torch>=2.3
+torchvision
+# LLM extension only
+transformers>=4.45
+huggingface_hub
+pandas
+pyarrow
+# Tests
+pytest

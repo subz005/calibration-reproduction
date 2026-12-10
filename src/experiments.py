@@ -60,6 +60,8 @@ def claim(text, diffs):
         verdict = "matched"
     elif s["mean"] > 0:
         verdict = "right direction, not conclusive"
+    elif s["hi"] > 0:
+        verdict = "wrong direction, not conclusive"
     else:
         verdict = "not matched"
     return {"claim": text, "verdict": verdict, "evidence": evidence}
