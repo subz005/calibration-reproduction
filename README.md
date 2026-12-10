@@ -49,13 +49,13 @@ Mean and middle 95% of 100 random splits.
 | Temperature scaling has lower ECE than histogram binning | **matched** | difference +9.29 points, 95% CI +8.81 to +9.78, 3 seeds |
 | The same, with equal-size bins (added after seeing the first results) | **matched** | difference +1.67 points, 95% CI +1.25 to +2.09, 3 seeds |
 | Temperature scaling has lower ECE than isotonic regression | **matched** | difference +3.85 points, 95% CI +3.17 to +4.54, 3 seeds |
-| Temperature scaling lowers ECE (CIFAR-10) | **not run yet** |  |
-| Temperature scaling leaves accuracy unchanged (CIFAR-10) | **not run yet** |  |
-| Histogram binning raises test error (CIFAR-10) | **not run yet** |  |
-| No weight decay gives higher ECE than 1e-4 | **not run yet** |  |
-| Weight decay 1e-4 gives higher ECE than 5e-4 | **not run yet** |  |
-| ResNet-56 has higher ECE than ResNet-20 | **not run yet** |  |
-| ResNet-110 has higher ECE than ResNet-56 | **not run yet** |  |
+| Temperature scaling lowers ECE (CIFAR-10) | **matched** | difference +4.37 points, 95% CI +3.43 to +5.31, 3 seeds |
+| Temperature scaling leaves accuracy unchanged (CIFAR-10) | **matched** | identical in 3 of 3 seeds |
+| Histogram binning raises test error (CIFAR-10) | **matched** | difference +0.28 points, 95% CI +0.04 to +0.52, 3 seeds |
+| No weight decay gives higher ECE than 1e-4 | **matched** | difference +4.52 points, 95% CI +4.20 to +4.83, 3 seeds; with the second run: difference +4.27 points, 95% CI +3.69 to +4.85, 3 seeds |
+| Weight decay 1e-4 gives higher ECE than 5e-4 | **matched** | difference +4.28 points, 95% CI +3.30 to +5.26, 3 seeds; with the second run: difference +4.53 points, 95% CI +4.37 to +4.68, 3 seeds |
+| ResNet-56 has higher ECE than ResNet-20 | **matched** | difference +3.60 points, 95% CI +2.44 to +4.76, 3 seeds; with the second run: difference +3.85 points, 95% CI +2.42 to +5.28, 3 seeds |
+| ResNet-110 has higher ECE than ResNet-56 | **right direction, not conclusive** | difference +0.77 points, 95% CI +0.56 to +0.98, 3 seeds; with the second run: difference +0.52 points, 95% CI -0.13 to +1.17, 3 seeds |
 | Our ablation: 500 validation samples are enough to lower ECE | **matched** | difference +15.14 points, 95% CI +14.79 to +15.49, 3 seeds |
 | Extension: temperature scaling lowers the LLM's ECE | **yes** | ECE drop +15.55 points, middle 95% of splits +13.66 to +17.01 |
 

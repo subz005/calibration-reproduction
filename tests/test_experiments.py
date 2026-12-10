@@ -121,3 +121,16 @@ def test_synthetic_results_never_reach_the_readme(tmp_path):
         report.update_readme(tmp_path, readme)
     assert "stale" in readme.read_text(encoding="utf8")
     assert "SYNTHETIC" in report.build(tmp_path).read_text(encoding="utf8")
+
+
+def test_a_second_run_that_disagrees_makes_the_verdict_more_cautious(full):
+    text = "ResNet-110 has higher ECE than ResNet-56"
+    assert {c["claim"]: c for c in experiments.run_experiment(4, full)["claims"]}[text]["verdict"] == "matched"
+    for s, sharpen in enumerate((4, 5, 6)):  # on average as overconfident as ResNet-110
+        write_run(full / "logits" / "rerun", "c100_r56", s, sharpen)
+        (full / "logits" / "rerun" / "logits" / f"c100_r56_s{s}.npz").rename(
+            full / "logits" / "rerun" / f"c100_r56_s{s}.npz")
+    found = {c["claim"]: c for c in experiments.run_experiment(4, full)["claims"]}[text]
+    assert found["verdict"] != "matched"
+    assert "second run" in found["evidence"]
+    assert any("second" in t["title"] for t in experiments.run_experiment(1, full)["tables"])

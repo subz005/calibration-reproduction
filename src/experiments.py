@@ -69,12 +69,23 @@ def claim(text, diffs):
     return {"claim": text, "verdict": verdict, "evidence": evidence}
 
 
+CAUTION = ["not matched", "wrong direction, not conclusive", "right direction, not conclusive", "matched"]
+
+
+def most_cautious(first, second):
+    """Combine the same claim judged with two separate trainings of one of its models."""
+    if first["verdict"] not in CAUTION or second["verdict"] not in CAUTION:
+        return first
+    verdict = min(first["verdict"], second["verdict"], key=CAUTION.index)
+    return {**first, "verdict": verdict, "evidence": f"{first['evidence']}; with the second run: {second['evidence']}"}
+
+
 # ---------------------------------------------------------------- cached runs
 
-def load_runs(root, config):
-    """{seed: arrays} for every finished seed of a config."""
+def load_runs(root, config, folder="logits"):
+    """{seed: arrays} for every finished seed of a config. Repeat trainings live in logits/rerun."""
     runs = {}
-    for path in sorted((Path(root) / "logits").glob(f"{config}_s*.npz")):
+    for path in sorted((Path(root) / folder).glob(f"{config}_s*.npz")):
         with np.load(path) as d:
             runs[int(path.stem.rsplit("_s", 1)[1])] = {k: d[k] for k in d.files}
     return runs
@@ -120,6 +131,12 @@ def exp1(root):
         metrics = ("accuracy", "mean_confidence", "ece", "mce", "nll")
         out["tables"].append({"title": "CIFAR-100, ResNet-56", "metrics": metrics,
                               "rows": [{"label": "Uncalibrated", **summarise(res, metrics)}]})
+        again = load_runs(root, "c100_r56", "logits/rerun")
+        if again:
+            out["tables"].append({
+                "title": "The same three models trained a second time, on another machine", "metrics": SHOWN,
+                "rows": [{"label": LABELS[m], **summarise({s: score(r, m) for s, r in again.items()})}
+                         for m in ("uncalibrated", "temperature")]})
         seed = min(runs)
         panel = {"Uncalibrated": bins_of(calibrated(runs[seed], "uncalibrated"), runs[seed]["labels_test"])}
         out["figures"].append(plots.reliability(root, "exp1_reliability", panel,
@@ -181,8 +198,13 @@ def _sweep(root, title, figure, axis, configs, claims):
     methods = ("uncalibrated", "temperature")
     res = {label: {m: {s: score(r, m) for s, r in rs.items()} for m in methods} for label, rs in runs.items()}
     out = {"title": title, "tables": [], "figures": [], "synthetic": any(map(is_synthetic, runs.values()))}
-    out["claims"] = [claim(text, paired(res[worse]["uncalibrated"], res[better]["uncalibrated"]))
-                     for text, worse, better in claims]
+    first = {label: r["uncalibrated"] for label, r in res.items()}
+    second = {label: {s: score(r, "uncalibrated") for s, r in load_runs(root, c, "logits/rerun").items()} or first[label]
+              for label, c in configs.items()}
+    out["claims"] = [claim(text, paired(first[worse], first[better])) for text, worse, better in claims]
+    if second != first:
+        out["claims"] = [most_cautious(c, claim(text, paired(second[worse], second[better])))
+                         for c, (text, worse, better) in zip(out["claims"], claims)]
     if done:
         out["tables"] = [{"title": f"CIFAR-100, {LABELS[m].lower()}", "metrics": SHOWN,
                           "rows": [{"label": label, **summarise(res[label][m])} for label in done]} for m in methods]
