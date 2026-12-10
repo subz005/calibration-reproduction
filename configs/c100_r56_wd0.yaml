@@ -1,0 +1,9 @@
+# Experiment 3: no weight decay
+dataset: cifar100
+depth: 56
+weight_decay: 0
+seeds: [0, 1, 2]
+epochs: 100
+batch_size: 128
+lr: 0.1
+momentum: 0.9
