@@ -23,8 +23,8 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-Training needs a GPU. [kaggle.ipynb](kaggle.ipynb) runs everything on Kaggle's free one and can continue across
-sessions. On your own GPU, each experiment is one line:
+Training needs a GPU. [kaggle.ipynb](kaggle.ipynb) and [colab.ipynb](colab.ipynb) run everything on a free one and can
+continue across sessions. On your own GPU, each experiment is one line:
 
 | # | Question | Command |
 |---|---|---|
