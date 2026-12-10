@@ -95,6 +95,10 @@ python -m src.train --smoke && python -m src.llm_eval --smoke && python -m src.e
 - **Metrics.** ECE and MCE with 15 equal-width bins, NLL and error, with 10 and 20 bins as a check.
 - **Intervals.** Three seeds, each changing the split, the initial weights and the data order. ± is a 95% t-interval.
   With three seeds it is wide, so "not conclusive" is a common and honest outcome.
+- **Second run.** The three main ResNet-56 models were trained twice: first on Colab, then again on Kaggle with all the
+  others. Before seeing Kaggle's results I decided to keep the Colab models as the main result and use Kaggle for the
+  rest. When the two runs lead to different verdicts, the table shows the more cautious one. That happened once, for
+  ResNet-110 against ResNet-56.
 - **LLM.** Qwen2.5-1.5B-Instruct sees an ARC-Challenge question and its four options. The logits of the letters A to D
   at the answer position form a 4-way classifier. Intervals there are the middle 95% of 100 random splits. They do not
   cover the choice of questions or model.
@@ -117,6 +121,7 @@ all class probabilities fall into the lowest bin, so each class gives nearly eve
 After normalising, those add up and cap even the most confident predictions. Bins of equal size bring ECE close to the
 paper's but raise test error far more than the paper reports. No bin setting I tried matches both of the paper's
 numbers, so its exact setup remains unknown. Both versions are in the table, and the second is marked as added later.
+On CIFAR-10 the paper's histogram binning slightly beats temperature scaling; here neither version does.
 
 Because of this, compare the direction of each effect with the paper, not the exact numbers.
 
