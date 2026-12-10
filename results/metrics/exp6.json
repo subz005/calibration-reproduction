@@ -1,0 +1,89 @@
+{
+ "experiment": 6,
+ "title": "Extension (not in the paper): does temperature scaling transfer to a small LLM?",
+ "tables": [
+  {
+   "title": "Qwen2.5-1.5B-Instruct, 1,165 ARC-Challenge questions, 500 to fit T and 665 to test",
+   "metrics": [
+    "accuracy",
+    "mean_confidence",
+    "ece",
+    "nll"
+   ],
+   "note": "Mean and middle 95% of 100 random splits.",
+   "rows": [
+    {
+     "label": "Uncalibrated",
+     "accuracy": {
+      "mean": 0.7509924812030075,
+      "lo": 0.7285338345864661,
+      "hi": 0.7737218045112783,
+      "n": 100
+     },
+     "mean_confidence": {
+      "mean": 0.957093682579231,
+      "lo": 0.9518662955541537,
+      "hi": 0.9626040767026139,
+      "n": 100
+     },
+     "ece": {
+      "mean": 0.20900144527890485,
+      "lo": 0.18830908827521456,
+      "hi": 0.2289419990261474,
+      "n": 100
+     },
+     "nll": {
+      "mean": 1.579406819394515,
+      "lo": 1.3691853489337726,
+      "hi": 1.7143434463866656,
+      "n": 100
+     }
+    },
+    {
+     "label": "Temperature scaling",
+     "accuracy": {
+      "mean": 0.7509924812030075,
+      "lo": 0.7285338345864661,
+      "hi": 0.7737218045112783,
+      "n": 100
+     },
+     "mean_confidence": {
+      "mean": 0.7693348989354826,
+      "lo": 0.7455733204655731,
+      "hi": 0.786077018581474,
+      "n": 100
+     },
+     "ece": {
+      "mean": 0.053460863284438276,
+      "lo": 0.03533861907197544,
+      "hi": 0.07390455526727717,
+      "n": 100
+     },
+     "nll": {
+      "mean": 0.6775798467706298,
+      "lo": 0.6287052900568296,
+      "hi": 0.7172794233981032,
+      "n": 100
+     }
+    }
+   ]
+  }
+ ],
+ "figures": [
+  "figures/exp6_llm_reliability.png"
+ ],
+ "synthetic": false,
+ "temperatures": {
+  "Qwen2.5-1.5B-Instruct (mean over splits)": [
+   3.9544812952746247
+  ]
+ },
+ "letter_mass": 0.9989070296287537,
+ "claims": [
+  {
+   "claim": "Extension: temperature scaling lowers the LLM's ECE",
+   "verdict": "yes",
+   "evidence": "ECE drop +15.55 points, middle 95% of splits +13.66 to +17.01"
+  }
+ ]
+}

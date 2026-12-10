@@ -77,3 +77,12 @@ def test_fit_rejects_mismatched_or_non_finite_input():
         Temperature().fit(np.zeros((3, 2)), np.zeros(2, int))
     with pytest.raises(ValueError):
         Temperature().fit(np.full((2, 2), np.nan), np.zeros(2, int))
+
+
+def test_equal_size_bins_by_hand():
+    # Four class-0 probabilities in 2 equal-size bins: {0.1, 0.2} -> 0 of 2 positive, {0.3, 0.6} -> 1 of 2.
+    p0 = np.array([0.1, 0.2, 0.3, 0.6])
+    logits = np.log(np.stack([p0, 1 - p0], 1))
+    h = HistogramBinning(n_bins=2, equal_size=True).fit(logits, np.array([1, 1, 1, 0]))
+    np.testing.assert_allclose(h.theta[0], [0.0, 0.5])
+    np.testing.assert_allclose(h._map_classes(softmax(logits))[:, 0], [0, 0, 0.5, 0.5])

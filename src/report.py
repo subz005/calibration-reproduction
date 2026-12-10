@@ -37,7 +37,7 @@ def table(t):
     lines = [f"**{t['title']}**", "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for r in t["rows"]:
         row = [r["label"]] + [cell(m, r.get(m), over_splits) for m in t["metrics"]]
-        row += [f"{r['paper']:.2f}"] if "paper" in t else []
+        row += ["–" if r["paper"] is None else f"{r['paper']:.2f}"] if "paper" in t else []
         row += [] if over_splits else [str(r[t["metrics"][0]]["n"])]
         lines.append("| " + " | ".join(row) + " |")
     return "\n".join(lines + (["", t["note"]] if over_splits else []))
@@ -62,7 +62,7 @@ def build(root):
         parts.append("> **SYNTHETIC TEST DATA.** These numbers only show that the pipeline runs. They mean nothing.")
     if any(r["tables"] for r in results):
         parts.append("± is a 95% t-interval over seeds. A claim is **matched** only if the interval of its "
-                     "per-seed differences stays above zero, and **not matched** only if it stays below.")
+                     "per-seed differences stays above zero, and **not matched** only if it stays below. This judges the direction of an effect, not its size.")
     else:
         parts.append("Not run yet.")
     if results:

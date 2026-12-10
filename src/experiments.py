@@ -16,9 +16,11 @@ from src.metrics import N_BINS, evaluate, reliability_bins
 
 LABELS = {
     "uncalibrated": "Uncalibrated", "temperature": "Temperature scaling", "vector": "Vector scaling",
-    "histogram": "Histogram binning", "isotonic": "Isotonic regression",
+    "histogram": "Histogram binning (equal width)",
+    "histogram_equal_size": "Histogram binning (equal size, added later)", "isotonic": "Isotonic regression",
 }
 # Guo et al., table 1: ECE (%) with 15 bins for ResNet-110. Shown next to our numbers, never mixed in.
+# The paper has one histogram binning result and does not say which kind of bins it used.
 PAPER_ECE = {
     "CIFAR-100": {"uncalibrated": 16.53, "temperature": 1.26, "vector": 1.32, "histogram": 2.66, "isotonic": 4.99},
     "CIFAR-10": {"uncalibrated": 4.60, "temperature": 0.83, "vector": 0.88, "histogram": 0.58, "isotonic": 0.81},
@@ -138,7 +140,7 @@ def exp2(root):
                 Temperature().fit(r["logits_val"], r["labels_val"]).T for r in runs.values()]
             out["tables"].append({
                 "title": f"{dataset}, ResNet-56", "metrics": SHOWN, "paper": "Paper ECE (%), ResNet-110",
-                "rows": [{"label": LABELS[m], "paper": PAPER_ECE[dataset][m], **summarise(res[m])} for m in METHODS]})
+                "rows": [{"label": LABELS[m], "paper": PAPER_ECE[dataset].get(m), **summarise(res[m])} for m in METHODS]})
 
             def ece_with(m, n_bins):
                 return interval([evaluate(p, runs[s]["labels_test"], n_bins)["ece"] for s, p in probs[m].items()])
@@ -154,7 +156,8 @@ def exp2(root):
                 out["synthetic"]))
 
         on = "" if dataset == "CIFAR-100" else " (CIFAR-10)"
-        un, ts, hist, iso = (res[m] for m in ("uncalibrated", "temperature", "histogram", "isotonic"))
+        un, ts, hist, size, iso = (
+            res[m] for m in ("uncalibrated", "temperature", "histogram", "histogram_equal_size", "isotonic"))
         same = sum(un[s]["accuracy"] == ts[s]["accuracy"] for s in runs)
         out["claims"] += [
             claim("Temperature scaling lowers ECE" + on, paired(un, ts)),
@@ -166,6 +169,7 @@ def exp2(root):
         if dataset == "CIFAR-100":  # on CIFAR-10 the paper's binning methods score slightly better than T
             out["claims"] += [
                 claim("Temperature scaling has lower ECE than histogram binning", paired(hist, ts)),
+                claim("The same, with equal-size bins (added after seeing the first results)", paired(size, ts)),
                 claim("Temperature scaling has lower ECE than isotonic regression", paired(iso, ts)),
             ]
     return out

@@ -7,7 +7,7 @@ from scipy.optimize import minimize, minimize_scalar
 from scipy.special import log_softmax
 from sklearn.isotonic import IsotonicRegression
 
-from src.metrics import N_BINS, bin_index, softmax
+from src.metrics import N_BINS, softmax
 
 
 def _check(logits, labels):
@@ -95,23 +95,32 @@ class _OneVsAll:
 
 
 class HistogramBinning(_OneVsAll):
-    """Each probability becomes the validation frequency of its equal-width bin."""
+    """Each probability becomes the validation frequency of its bin.
 
-    def __init__(self, n_bins=N_BINS):
-        self.n_bins = n_bins
+    Bins have equal width, or hold equal numbers of validation samples if equal_size is set.
+    The paper describes both and does not say which it used.
+    """
+
+    def __init__(self, n_bins=N_BINS, equal_size=False):
+        self.n_bins, self.equal_size = n_bins, equal_size
 
     def _fit_classes(self, p, is_class):
-        m = self.n_bins
-        midpoints = (np.arange(m) + 0.5) / m  # used for bins with no validation samples
-        self.theta = np.empty((p.shape[1], m))
-        for k in range(p.shape[1]):
-            idx = bin_index(p[:, k], m)
+        m, k = self.n_bins, p.shape[1]
+        steps = np.arange(m + 1) / m
+        self.edges = np.quantile(p, steps, axis=0).T if self.equal_size else np.tile(steps, (k, 1))
+        midpoints = (self.edges[:, :-1] + self.edges[:, 1:]) / 2  # used for bins with no validation samples
+        self.theta = np.empty((k, m))
+        for j in range(k):
+            idx = self._bin(p[:, j], j)
             count = np.bincount(idx, minlength=m)
-            hits = np.bincount(idx, is_class[:, k].astype(float), m)
-            self.theta[k] = np.where(count > 0, hits / np.maximum(count, 1), midpoints)
+            hits = np.bincount(idx, is_class[:, j].astype(float), m)
+            self.theta[j] = np.where(count > 0, hits / np.maximum(count, 1), midpoints[j])
+
+    def _bin(self, p, j):
+        return np.digitize(p, self.edges[j, 1:-1], right=True)  # (lower, upper], as in the paper
 
     def _map_classes(self, p):
-        return np.stack([t[bin_index(p[:, k], self.n_bins)] for k, t in enumerate(self.theta)], axis=1)
+        return np.stack([t[self._bin(p[:, j], j)] for j, t in enumerate(self.theta)], axis=1)
 
 
 class Isotonic(_OneVsAll):
@@ -132,5 +141,6 @@ METHODS = {
     "temperature": Temperature,
     "vector": VectorScaling,
     "histogram": HistogramBinning,
+    "histogram_equal_size": lambda: HistogramBinning(equal_size=True),
     "isotonic": Isotonic,
 }

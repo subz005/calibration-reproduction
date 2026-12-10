@@ -1,0 +1,62 @@
+{
+ "experiment": 1,
+ "title": "Is the uncalibrated network overconfident?",
+ "tables": [
+  {
+   "title": "CIFAR-100, ResNet-56",
+   "metrics": [
+    "accuracy",
+    "mean_confidence",
+    "ece",
+    "mce",
+    "nll"
+   ],
+   "rows": [
+    {
+     "label": "Uncalibrated",
+     "accuracy": {
+      "mean": 0.6892,
+      "lo": 0.6878855178784543,
+      "hi": 0.6905144821215458,
+      "n": 3
+     },
+     "mean_confidence": {
+      "mean": 0.8546024285156871,
+      "lo": 0.8521091893364223,
+      "hi": 0.8570956676949519,
+      "n": 3
+     },
+     "ece": {
+      "mean": 0.16540242851568787,
+      "lo": 0.16321507623498188,
+      "hi": 0.16758978079639386,
+      "n": 3
+     },
+     "mce": {
+      "mean": 0.3242546627406423,
+      "lo": 0.27730820563545594,
+      "hi": 0.37120111984582865,
+      "n": 3
+     },
+     "nll": {
+      "mean": 1.5168624627830454,
+      "lo": 1.4976158506335575,
+      "hi": 1.5361090749325332,
+      "n": 3
+     }
+    }
+   ]
+  }
+ ],
+ "figures": [
+  "figures/exp1_reliability.png"
+ ],
+ "synthetic": false,
+ "claims": [
+  {
+   "claim": "The uncalibrated network is overconfident",
+   "verdict": "matched",
+   "evidence": "difference +16.54 points, 95% CI +16.32 to +16.76, 3 seeds"
+  }
+ ]
+}
