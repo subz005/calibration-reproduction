@@ -70,3 +70,11 @@ def test_shards_cover_every_job_once():
     assert len(jobs) == 18
     assert sorted(train.shard(jobs, "0/2") + train.shard(jobs, "1/2")) == sorted(jobs)
     assert [n for n, _ in jobs[:3]] == ["c100_r56"] * 3
+
+
+def test_training_learns_and_labels_stay_aligned(tmp_path):
+    """Held-out accuracy far above the 1% chance level on easy synthetic patterns."""
+    cfg = dataclasses.replace(TINY, n_val=1000, epochs=12, batch_size=32)
+    d = np.load(train.run(cfg, 0, tmp_path))
+    for split in ("val", "test"):
+        assert (d[f"logits_{split}"].argmax(1) == d[f"labels_{split}"]).mean() > 0.5
