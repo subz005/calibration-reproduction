@@ -1,8 +1,3 @@
-"""Turn cached logits into metrics, figures and a report. No training happens here.
-
-    python -m src.experiments 1        # one experiment
-    python -m src.experiments all      # all six, then refresh results/REPORT.md and the README
-"""
 import argparse
 import json
 from pathlib import Path
@@ -30,7 +25,6 @@ DRAWS = 20  # random validation subsets per seed in experiment 5
 LLM_SPLITS = 100
 
 
-# ---------------------------------------------------------------- statistics
 
 def interval(values):
     """Mean with a 95% t-interval over seeds. One seed gives no interval."""
@@ -80,7 +74,6 @@ def most_cautious(first, second):
     return {**first, "verdict": verdict, "evidence": f"{first['evidence']}; with the second run: {second['evidence']}"}
 
 
-# ---------------------------------------------------------------- cached runs
 
 def load_runs(root, config, folder="logits"):
     """{seed: arrays} for every finished seed of a config. Repeat trainings live in logits/rerun."""
@@ -118,7 +111,6 @@ def bins_of(probs, labels):
     return reliability_bins(probs.max(1), probs.argmax(1) == labels)
 
 
-# ---------------------------------------------------------------- experiments
 
 def exp1(root):
     runs = load_runs(root, "c100_r56")
