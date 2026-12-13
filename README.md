@@ -138,5 +138,5 @@ src/llm_eval.py     answer-letter logits from the language model
 src/experiments.py  experiments 1 to 6
 src/plots.py        figures
 src/report.py       results/REPORT.md and the results block above
-docs/               overview, write-up, system design and decisions
+docs/               project overview
 ```

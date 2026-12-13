@@ -73,4 +73,4 @@ python -m src.llm_eval                  # score the language model (needs a GPU)
 python -m src.experiments all           # tables, figures and report
 ```
 
-More detail: [README](../README.md), [full results](../results/REPORT.md), [write-up](writeup.md).
+More detail: [README](../README.md) and [full results](../results/REPORT.md).
