@@ -1,18 +1,18 @@
-"""Calibration metrics: ECE, MCE, NLL and the bins behind a reliability diagram."""
+
 from dataclasses import dataclass
 
 import numpy as np
 
-N_BINS = 15  # the paper's setting
-EPS = 1e-12  # floor for log(p): binning methods can give the true class exactly 0
+N_BINS = 15  
+EPS = 1e-12  
 
 
 @dataclass
 class Bins:
-    edges: np.ndarray  # n_bins + 1 values from 0 to 1
+    edges: np.ndarray  
     count: np.ndarray
-    accuracy: np.ndarray  # 0 where the bin is empty
-    confidence: np.ndarray  # mean confidence, 0 where the bin is empty
+    accuracy: np.ndarray  
+    confidence: np.ndarray  
 
 
 def softmax(logits):
