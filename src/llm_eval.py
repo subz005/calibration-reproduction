@@ -1,9 +1,4 @@
-"""Extension, not part of the paper: answer-letter logits from a small LLM on ARC-Challenge.
-
-    python -m src.llm_eval             # Qwen2.5-1.5B-Instruct, needs a GPU with about 8 GB
-    python -m src.llm_eval --smoke     # tiny random model and made-up questions
-
-Saves one 4-way logit vector per question. Experiment 6 does the calibration.
+"""Extension, not part of the paper, answer-letter logits from a small LLM on ARC-Challenge.
 """
 import argparse
 from pathlib import Path
@@ -57,7 +52,7 @@ def letter_ids(tok):
 def score_questions(model, tok, questions, batch_size=8):
     """Return (N, 4) letter logits and the share of next-token probability on those letters."""
     letters = letter_ids(tok)
-    tok.padding_side = "right"  # then the answer position is the last real token of each row
+    tok.padding_side = "right" 
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     logits, mass = [], []
