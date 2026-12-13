@@ -1,6 +1,4 @@
 """Post-hoc calibrators. Each is fitted on validation logits and applied to test logits.
-
-    probs_test = Temperature().fit(logits_val, labels_val).predict_proba(logits_test)
 """
 import numpy as np
 from scipy.optimize import minimize, minimize_scalar
@@ -40,7 +38,7 @@ class Temperature:
         def loss(log_t):
             return -log_softmax(z / np.exp(log_t), axis=1)[rows, y].mean()
 
-        # NLL is convex in 1/T, so it has a single minimum over log T.
+       
         best = minimize_scalar(loss, bounds=(-5, 5), method="bounded", options={"xatol": 1e-6})
         self.T = float(np.exp(best.x))
         return self
@@ -61,7 +59,7 @@ class VectorScaling:
             w, b = params[:k], params[k:]
             logp = log_softmax(z * w + b, axis=1)
             g = np.exp(logp)
-            g[rows, y] -= 1  # d NLL / d (scaled logits)
+            g[rows, y] -= 1  
             return -logp[rows, y].mean(), np.concatenate([(g * z).mean(0), g.mean(0)])
 
         start = np.concatenate([np.ones(k), np.zeros(k)])
@@ -90,7 +88,7 @@ class _OneVsAll:
         p = softmax(logits)
         q = self._map_classes(p)
         total = q.sum(axis=1, keepdims=True)
-        # If every class maps to 0 there is nothing to normalise: keep the original row.
+        # If every class maps to 0 there is nothing to normalise, keep og
         return np.where(total > 0, q / np.where(total > 0, total, 1), p)
 
 
